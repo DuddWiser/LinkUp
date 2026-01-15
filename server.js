@@ -31,12 +31,6 @@ passport.use(new GoogleStrategy({
 ));
 
 
-// Setting up peerjs by importing express app for it and importing http module for peer and setting up options and port
-var ExpressPeerServer = require('peer').ExpressPeerServer;
-var peerExpress = require('express');
-var peerApp = peerExpress();
-var peerServer = require('http').createServer(peerApp);
-var options = { debug: true, allow_discovery: true };
 
 // Session configuration
 app.use(session({
@@ -52,7 +46,7 @@ app.use(express.static('public'))
 app.use(passport.initialize());
 app.use(passport.session());
 
-peerApp.use('/peerjs', ExpressPeerServer(peerServer, options));
+
 
 app.get('/start', (req, res) => {
     res.render('start');
@@ -142,7 +136,7 @@ io.on('connection', socket => {
                 from: process.env.USER, // sender address
                 to: emailId, // list of receivers
                 subject: "Meet Invitation", // Subject line
-                text: `You have been invited to join the meet. You can join the meet through this link : https://convoconnect.onrender.com/${roomId}`, // plain text body
+                text: `You have been invited to join the meet. You can join the meet through this link : ${process.env.BASE_URL}/${roomId}`, // plain text body
             };
 
             transporter.sendMail(mailOptions, (error, info) => {
@@ -172,5 +166,11 @@ io.on('connection', socket => {
     });
 })
 
-server.listen(5000 || process.env.PORT)
-peerServer.listen(9000);
+const PORT = process.env.PORT || 5000;
+
+server.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+});
+
+
+
